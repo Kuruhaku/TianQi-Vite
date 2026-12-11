@@ -10,8 +10,9 @@ const navNewsButton = document.querySelector("#nav-news-button");
 
 const userInput = localStorage.getItem("userInput");
 console.log(userInput);
-getWeatherData(userInput);
-
+if (userInput) {
+  getWeatherData(userInput);
+}
 
 // Listen and Get the value of the User Input
 getWeatherButton.addEventListener("click", function () {
@@ -19,35 +20,41 @@ getWeatherButton.addEventListener("click", function () {
     displayError("Please Place a City");
   } else if (weatherInput.value) {
     try {
-      getWeatherData(weatherInput.value)
-
-    }
-    catch (error) {
+      getWeatherData(weatherInput.value);
+    } catch (error) {
       console.error(error);
     }
-  };
-})
+  }
+});
 
 // Function for getting the data.
 async function getWeatherData(userInput) {
-  const weatheResponse = await fetch(`http://localhost:8080/api/weather?queryWeather=${userInput}`);
-  const weatherData = await weatheResponse.json();
-  console.log(weatherData)
+  try {
+    const weatherResponse = await fetch(
+      `http://localhost:8080/api/weather?queryWeather=${encodeURIComponent(userInput)}`,
+    );
+    const weatherData = await weatherResponse.json();
+    console.log(weatherData);
 
-  if (!weatheResponse.ok) { // Checking if there 404 Not Found
-    displayError(`⚠️ Weather data not found`);
-  } else {
-    try {
-      localStorage.setItem("inputCountry", weatherData.sys.country) // Store what country the user input, that will be use in news API.
-      localStorage.setItem("userInput", userInput)
-      const forecastResponse = await fetch(`http://localhost:8080/api/weather/forecast?lat=${weatherData.coord.lat}&lon=${weatherData.coord.lon}`)
-      const forecastData = await forecastResponse.json();
-      console.log(forecastData);
-      displayWeatherData(weatherData);
-      displayForcastData(forecastData);
-    } catch (error) {
-      console.log(error);
+    if (!weatherResponse.ok || !weatherData.sys || !weatherData.coord) {
+      displayError("⚠️ Weather data not found");
+      return;
     }
+
+    localStorage.setItem("inputCountry", weatherData.sys.country);
+    localStorage.setItem("userInput", userInput);
+
+    const forecastResponse = await fetch(
+      `http://localhost:8080/api/weather/forecast?lat=${weatherData.coord.lat}&lon=${weatherData.coord.lon}`,
+    );
+    const forecastData = await forecastResponse.json();
+    console.log(forecastData);
+
+    displayWeatherData(weatherData);
+    displayForcastData(forecastData);
+  } catch (error) {
+    console.error(error);
+    displayError("⚠️ Something went wrong. Please try again.");
   }
 }
 
@@ -58,10 +65,10 @@ navNewsButton.addEventListener("click", async function () {
   transitionPage.classList.add("active");
 
   // Waiting for the Animation to End and Routing
-  transitionPage.addEventListener('animationend', () => {
-    window.location.href = `/newsPage.html`
-  })
-})
+  transitionPage.addEventListener("animationend", () => {
+    window.location.href = `/newsPage.html`;
+  });
+});
 
 // Display the data to the Web
 function displayWeatherData(wData) {
@@ -70,10 +77,12 @@ function displayWeatherData(wData) {
   const displayArea = document.querySelector("#display-weather-area");
 
   // Varriable for style modification
-  const displayAreaImage = document.querySelector('#area-image');
+  const displayAreaImage = document.querySelector("#area-image");
   const displayWeatherImage = document.querySelector("#display-weather-image");
   const displayDetail = document.querySelector(".weather-details-container");
-  const displayWeatherContainer = document.querySelector(".weather-condition-container");
+  const displayWeatherContainer = document.querySelector(
+    ".weather-condition-container",
+  );
   const displayNavBar = document.querySelector(".nav-bar-container");
 
   getCurrentTime(wData.timezone);
@@ -81,12 +90,19 @@ function displayWeatherData(wData) {
   // displayCondition(600); // Checking if snow or rain is working.
 
   // Null Check for error
-  if (!wData || wData.main.temp === undefined || wData.sys.country === undefined || wData.name === undefined || wData.main.humidity === undefined || wData.weather[0].main === undefined) {
-    console.log('There a Null Data')
+  if (
+    !wData ||
+    wData.main.temp === undefined ||
+    wData.sys.country === undefined ||
+    wData.name === undefined ||
+    wData.main.humidity === undefined ||
+    wData.weather[0].main === undefined
+  ) {
+    console.log("There a Null Data");
   }
 
   const nowTime = DateTime.utc().plus({ seconds: wData.timezone });
-  const formatNow = nowTime.toFormat('yyyy LLL dd (HH:mm:ss)');
+  const formatNow = nowTime.toFormat("yyyy LLL dd (HH:mm:ss)");
 
   // Display Data
   displayCountry.innerText = wData.sys.country; // print out the country.
@@ -101,9 +117,8 @@ function displayWeatherData(wData) {
   displayNavBar.style.display = "flex";
   displayDetail.style.display = "flex";
 
-  const displayCurrent = document.querySelector('.current-details-container')
-  displayCurrent.innerHTML =
-  /*html*/`
+  const displayCurrent = document.querySelector(".current-details-container");
+  displayCurrent.innerHTML = /*html*/ `
   <div class="time-grid" style="grid-area: box-1">
     <p id="display-current-time">${formatNow}</p>
   </div>
@@ -135,24 +150,25 @@ function displayWeatherData(wData) {
     <img src="/pressure.svg" alt="" />
     <p id="display-weather-pressure">Pressure: ${wData.main.pressure} hpa</p>
   </div>
-  `
+  `;
 }
 
 // ==== Handle and Render Forecaste Data ====
 function displayForcastData(fData) {
-  const forecastContainer = document.querySelector(".forecast-details-container")
+  const forecastContainer = document.querySelector(
+    ".forecast-details-container",
+  );
   const newDayArray = [3, 11, 19, 27, 35];
   let storeForecastData = "";
   for (let i = 0; i < newDayArray.length; i++) {
     let getWeatherIcon = fData.list[newDayArray[i]].weather[0].icon;
-    storeForecastData +=
-    /*html*/`
+    storeForecastData += /*html*/ `
     <div class="day-forecast-details">
       <p class="week-day">${fData.list[newDayArray[i]].dt_txt}</p>
       <img src="https://openweathermap.org/img/wn/${getWeatherIcon}@2x.png"/>
       <p class="forecast-temperature">${(fData.list[newDayArray[i]].main.temp - 273.15).toFixed(2)}°</p>
     </div>
-    `
+    `;
   }
 
   forecastContainer.innerHTML = storeForecastData;
@@ -161,14 +177,14 @@ function displayForcastData(fData) {
 // Check if the condition is rain or snow.
 function displayCondition(id) {
   if (id >= 200 && id <= 550) {
-    particlesJS.load('particles-js', 'src/particles/rain.json', function () {
-      console.log('particles.js config loaded');
+    particlesJS.load("particles-js", "src/particles/rain.json", function () {
+      console.log("particles.js config loaded");
     });
   }
 
   if (id >= 600 && id < 700) {
-    particlesJS.load('particles-js', 'src/particles/snow.json', function () {
-      console.log('particles.js config loaded');
+    particlesJS.load("particles-js", "src/particles/snow.json", function () {
+      console.log("particles.js config loaded");
     });
   }
 
@@ -200,7 +216,7 @@ function getCurrentTime(offsetSeconds = 0) {
 let countryTime = "";
 function getCountryTime(functionTime) {
   localStorage.setItem("countryTime", functionTime);
-  countryTime = functionTime
+  countryTime = functionTime;
 }
 
 // Handling Error
