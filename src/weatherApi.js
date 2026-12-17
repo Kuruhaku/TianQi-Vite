@@ -1,7 +1,7 @@
 import { DateTime } from "luxon";
 import { getBackground } from "./pageBackground";
 
-// There must be a function for getting the data, error, and displaying the data.
+const ApiBase = import.meta.env.PROD ? "" : "http://localhost:8080";
 const getWeatherButton = document.querySelector("#get-weather-button");
 const weatherInput = document.querySelector("#weather-input");
 const showError = document.querySelector("#display-error");
@@ -9,7 +9,7 @@ const errorContainer = document.querySelector(".error-container");
 const navNewsButton = document.querySelector("#nav-news-button");
 
 const userInput = localStorage.getItem("userInput");
-console.log(userInput);
+
 if (userInput) {
   getWeatherData(userInput);
 }
@@ -34,7 +34,6 @@ async function getWeatherData(userInput) {
       `http://localhost:8080/api/weather?queryWeather=${encodeURIComponent(userInput)}`,
     );
     const weatherData = await weatherResponse.json();
-    console.log(weatherData);
 
     if (!weatherResponse.ok || !weatherData.sys || !weatherData.coord) {
       displayError("⚠️ Weather data not found");
@@ -45,10 +44,9 @@ async function getWeatherData(userInput) {
     localStorage.setItem("userInput", userInput);
 
     const forecastResponse = await fetch(
-      `http://localhost:8080/api/weather/forecast?lat=${weatherData.coord.lat}&lon=${weatherData.coord.lon}`,
+      `${ApiBase}/api/weather/forecast?lat=${weatherData.coord.lat}&lon=${weatherData.coord.lon}`,
     );
     const forecastData = await forecastResponse.json();
-    console.log(forecastData);
 
     displayWeatherData(weatherData);
     displayForcastData(forecastData);

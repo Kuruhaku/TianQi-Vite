@@ -6,6 +6,8 @@
 
 import { getBackground } from "./pageBackground";
 
+const ApiBase = import.meta.env.PROD ? "" : "http://localhost:8080";
+
 // Global Varrible
 const navWeatherButton = document.querySelector("#nav-weather-button");
 
@@ -15,30 +17,32 @@ const receivedCountryTime = localStorage.getItem("countryTime");
 
 // Page Transition and Routing
 navWeatherButton.addEventListener("click", function () {
-  const transitionPage = document.querySelector(".transition-swipe")
-  transitionPage.classList.remove('nonactive');
-  transitionPage.classList.add('active');
+  const transitionPage = document.querySelector(".transition-swipe");
+  transitionPage.classList.remove("nonactive");
+  transitionPage.classList.add("active");
 
-  transitionPage.addEventListener('animationend', function () {
+  transitionPage.addEventListener("animationend", function () {
     window.location.href = `/index.html`;
-  })
-})
+  });
+});
 
 // In order to have exact background with index.html
 getBackground(receivedCountryTime);
 
 // Check if there is user value
 if (!receivedCountryName) {
-  console.log("There is no value")
+  console.log("There is no value");
 } else {
-  receivedCountryName.toLowerCase()
+  receivedCountryName.toLowerCase();
   getNewsApi(receivedCountryName);
 }
 
 // Get data from the API for news.
 async function getNewsApi(countryName) {
   try {
-    const newsResponse = await fetch(`http://localhost:8080/api/news?countryName=${countryName}`);
+    const newsResponse = await fetch(
+      `${ApiBase}/api/news?countryName=${countryName}`,
+    );
     const newsData = await newsResponse.json();
     console.log(newsData);
     displayNews(newsData);
@@ -53,13 +57,13 @@ function displayNews(news) {
   let storeNews = "";
 
   if (!news) {
-    storeNews = `<p>There no news currently</p>`
-  } else {     //TODO: Use foreach
+    storeNews = `<p>There no news currently</p>`;
+  } else {
+    //TODO: Use foreach
     for (let i = 0; i < 10; i++) {
       let newsIndex = news.results[i];
       console.log(newsIndex);
-      storeNews +=
-      /*html*/`
+      storeNews += /*html*/ `
       <div class="self-news-container">
         <div class="news-image">
           <img src="${newsIndex.image_url}" onerror='this.src="/DummyImage.jpg"' />
@@ -87,7 +91,7 @@ function displayNews(news) {
           </div>
         </div>
       </div>
-      `
+      `;
     }
   }
 

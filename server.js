@@ -7,14 +7,19 @@ const app = express();
 const PORT = 8080;
 
 const corsOptions = {
-  origin: ["http://localhost:5173"],
+  origin: ["http://localhost:5173", "https://tian-qi-vite.vercel.app/"],
 };
+
 app.use(cors(corsOptions));
 
 app.use("/api/weather", weatherRoute);
 
 app.use("/api/news", newsRoute);
 
-app.listen(PORT, () => {
-  console.log(`Proxy Server running on http://localhost:${PORT}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Proxy Server running on http://localhost:${PORT}`);
+  });
+}
+
+export default app;
