@@ -31,7 +31,7 @@ getWeatherButton.addEventListener("click", function () {
 async function getWeatherData(userInput) {
   try {
     const weatherResponse = await fetch(
-      `http://localhost:8080/api/weather?queryWeather=${encodeURIComponent(userInput)}`,
+      `${ApiBase}/api/weather?queryWeather=${encodeURIComponent(userInput)}`,
     );
     const weatherData = await weatherResponse.json();
 
