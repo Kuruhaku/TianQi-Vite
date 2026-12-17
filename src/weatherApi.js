@@ -174,21 +174,14 @@ function displayForcastData(fData) {
 
 // Check if the condition is rain or snow.
 function displayCondition(id) {
-  if (id >= 200 && id <= 550) {
-    particlesJS.load("particles-js", "/particles/rain.json", function () {
-      console.log("particles.js config loaded");
-    });
-  }
-
-  if (id >= 600 && id < 700) {
-    particlesJS.load("particles-js", "/particles/snow.json", function () {
-      console.log("particles.js config loaded");
-    });
-  }
-
-  // Remove the partcile if its not raining or snowing.
   const particleContainer = document.querySelector("#particles-js");
-  particleContainer.innerHTML = "";
+  particleContainer.innerHTML = ""; // clear first
+
+  if (id >= 200 && id < 600) {
+    particlesJS.load("particles-js", "/particles/rain.json");
+  } else if (id >= 600 && id < 700) {
+    particlesJS.load("particles-js", "/particles/snow.json");
+  }
 }
 
 // Get Current Time
