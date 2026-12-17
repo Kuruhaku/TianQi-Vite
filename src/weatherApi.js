@@ -175,13 +175,13 @@ function displayForcastData(fData) {
 // Check if the condition is rain or snow.
 function displayCondition(id) {
   if (id >= 200 && id <= 550) {
-    particlesJS.load("particles-js", "src/particles/rain.json", function () {
+    particlesJS.load("particles-js", "/particles/rain.json", function () {
       console.log("particles.js config loaded");
     });
   }
 
   if (id >= 600 && id < 700) {
-    particlesJS.load("particles-js", "src/particles/snow.json", function () {
+    particlesJS.load("particles-js", "/particles/snow.json", function () {
       console.log("particles.js config loaded");
     });
   }
